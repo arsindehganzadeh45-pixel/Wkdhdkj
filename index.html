@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>پنل وایرگارد | تیم VEXR</title>
+<style>
+:root{--accent:#38bdf8;--accent2:#8b5cf6;--card:rgba(12,18,34,0.92);--text:#e2e8f0;--muted:#94a3b8;--border:rgba(56,189,248,0.35)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Tahoma,"Segoe UI",sans-serif;background:radial-gradient(circle at top right,#172554,#05080f 55%,#090d16);color:var(--text);min-height:100vh;line-height:1.65;padding:14px}
+.wrap{max-width:780px;margin:0 auto}
+header{text-align:center;padding:20px;background:var(--card);backdrop-filter:blur(12px);border:1px solid var(--border);border-radius:18px;margin-bottom:14px;box-shadow:0 8px 30px rgba(0,0,0,0.4)}
+header h1{font-size:1.35rem;background:linear-gradient(90deg,#38bdf8,#818cf8,#c084fc);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.badge{display:inline-block;margin-top:8px;padding:4px 14px;border:1px solid var(--accent);border-radius:999px;font-size:0.78rem;color:var(--accent);background:rgba(56,189,248,0.08)}
+.nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:14px}
+.nav button{padding:10px 16px;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:12px;cursor:pointer;font-weight:700;font-size:0.88rem;font-family:inherit;transition:0.2s}
+.nav button.active,.nav button:hover{background:linear-gradient(135deg,rgba(56,189,248,0.25),rgba(139,92,246,0.25));border-color:var(--accent);transform:translateY(-1px)}
+.tab{display:none}.tab.active{display:block}
+.card{background:var(--card);backdrop-filter:blur(12px);border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:12px}
+.card h2{font-size:1.05rem;color:var(--accent);margin-bottom:10px}
+label{display:block;font-size:0.82rem;color:var(--muted);margin:8px 0 4px}
+input,select,textarea{width:100%;padding:10px;background:#0a1020;border:1px solid var(--border);border-radius:10px;color:var(--text);font-size:0.95rem;font-family:inherit}
+textarea{min-height:70px;font-family:monospace;font-size:0.75rem;direction:ltr;text-align:left}
+.row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(max-width:600px){.row,.row2{grid-template-columns:1fr}}
+.btn{padding:11px 14px;border:none;border-radius:10px;font-weight:700;cursor:pointer;font-family:inherit;font-size:0.86rem;margin:3px;display:inline-flex;align-items:center;gap:5px;transition:0.2s}
+.btn:disabled{opacity:0.45;cursor:not-allowed}
+.btn-p{background:linear-gradient(135deg,#38bdf8,#8b5cf6);color:#05080f}
+.btn-o{background:transparent;border:1px solid var(--border);color:var(--text)}
+.btn-d{background:rgba(239,68,68,0.15);border:1px solid #ef4444;color:#fca5a5}
+.btn-s{background:rgba(34,197,94,0.15);border:1px solid #22c55e;color:#86efac}
+.btn-w{background:rgba(245,158,11,0.15);border:1px solid #f59e0b;color:#fcd34d}
+.btn-g{background:linear-gradient(135deg,#6366f1,#a855f7);color:#fff}
+.cfg{background:rgba(10,16,32,0.85);border-radius:12px;padding:12px;margin:10px 0;border:1px solid rgba(56,189,248,0.18)}
+.cfg strong{color:var(--accent)}
+.meta{font-size:0.84rem;color:var(--muted);line-height:1.85}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(80px);background:#0a1220;border:1px solid var(--accent);padding:12px 18px;border-radius:12px;z-index:99;opacity:0;transition:0.3s;font-weight:600;max-width:90%;text-align:center;box-shadow:0 4px 20px rgba(0,0,0,0.6)}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+.quota{height:8px;border-radius:999px;background:#0f172a;overflow:hidden;margin-top:6px;border:1px solid rgba(255,255,255,0.08)}
+.quota>div{height:100%;border-radius:999px;transition:width 0.3s}
+.owner{color:#c084fc;font-size:0.85rem;font-weight:700}
+.note{font-size:0.78rem;color:var(--muted);margin-top:10px;padding:10px;background:rgba(56,189,248,0.08);border-radius:8px;border-right:3px solid var(--accent)}
+.tag-mode{display:inline-block;padding:2px 8px;border-radius:6px;font-size:0.72rem;background:rgba(139,92,246,0.2);color:#d8b4fe;border:1px solid rgba(139,92,246,0.4);margin-right:6px}
+.qr-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.78);z-index:100;align-items:center;justify-content:center;padding:16px}
+.qr-modal.open{display:flex}
+.qr-box{background:#0c1222;border:1px solid var(--accent);border-radius:18px;padding:20px;max-width:340px;width:100%;text-align:center}
+.qr-box img{background:#fff;padding:10px;border-radius:12px;margin:12px auto;display:block}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🛡️ پنل اختصاصی وایرگارد | گیم و وبگردی</h1>
+    <p style="color:var(--muted);margin-top:6px;font-size:0.9rem">WireGuard Dual-Stack (IPv4 + IPv6) • مستقیم، پرسرعت و بدون قطعی</p>
+    <span class="badge">تیم VEXR</span>
+  </header>
+
+  <div class="nav">
+    <button type="button" class="active" data-tab="dash">📊 داشبورد</button>
+    <button type="button" data-tab="create">➕ ساخت کانفیگ</button>
+    <button type="button" data-tab="configs">📂 کانفیگ‌ها</button>
+    <button type="button" data-tab="sub">🔗 لینک ساب</button>
+  </div>
+
+  <div id="tab-dash" class="tab active">
+    <div class="card">
+      <h2>📊 داشبورد مدیریت پنل</h2>
+      <div class="meta" id="statusMeta">...</div>
+      <div class="quota"><div id="quotaFill" style="width:0%"></div></div>
+      <div id="dashList" style="margin-top:12px"></div>
+    </div>
+  </div>
+
+  <div id="tab-create" class="tab">
+    <div class="card">
+      <h2>➕ ساخت کانفیگ گیم و وبگردی</h2>
+      <div class="row2">
+        <div>
+          <label>نوع کاربرد (حالت بهینه‌سازی)</label>
+          <select id="cfgMode">
+            <option value="both">🎮🌐 ترکیبی (گیم + وبگردی)</option>
+            <option value="game">🎮 مخصوص گیم (پابجی / کالاف / فری‌فایر)</option>
+            <option value="web">🌐 مخصوص وبگردی و دانلود پرسرعت</option>
+          </select>
+        </div>
+        <div>
+          <label>نام کانفیگ (اختیاری)</label>
+          <input type="text" id="cfgName" placeholder="مثلاً: VEXR-Gaming"/>
+        </div>
+      </div>
+      <div class="row">
+        <div><label>روز اعتبار</label><input type="number" id="cfgDays" min="1" max="365" value="30"/></div>
+        <div><label>تعداد کاربر</label><input type="number" id="cfgUsers" min="1" max="50" value="1"/></div>
+        <div><label>حجم (گیگ)</label><input type="number" id="cfgGB" min="1" max="2000" value="50"/></div>
+      </div>
+      <div style="margin-top:14px"><button type="button" class="btn btn-p" id="btnCreate">✨ ساخت کانفیگ + دانلود (.conf)</button></div>
+    </div>
+  </div>
+
+  <div id="tab-configs" class="tab">
+    <div class="card">
+      <h2>📂 کانفیگ‌های ساخته‌شده</h2>
+      <div id="cfgList"></div>
+    </div>
+  </div>
+
+  <div id="tab-sub" class="tab">
+    <div class="card">
+      <h2>🔗 دریافت لینک ساب</h2>
+      <p class="meta">برای هر کانفیگ یا همه کانفیگ‌های فعال، لینک اشتراک اختصاصی بسازید.</p>
+      <label>لینک ساب https (آخرین ساخته‌شده)</label>
+      <input type="text" id="subHttps" readonly placeholder="هنوز ساخته نشده" style="direction:ltr;text-align:left;color:#86efac;font-family:monospace;font-size:0.85rem"/>
+      <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:6px">
+        <button type="button" class="btn btn-p" id="btnSubLatest">🚀 لینک آخرین کانفیگ</button>
+        <button type="button" class="btn btn-g" id="btnSubAll">📦 لینک همه فعال‌ها</button>
+        <button type="button" class="btn btn-o" id="btnCopySub">📋 کپی لینک</button>
+        <button type="button" class="btn btn-o" id="btnOpenSub">🌐 باز کردن صفحه ساب</button>
+        <button type="button" class="btn btn-o" id="btnCopyB64">📋 کپی Base64</button>
+      </div>
+      <div class="note">تمام کانفیگ‌ها مستقیم با مشخصات معتبر سرور متصل می‌شوند. سازنده: تیم VEXR</div>
+      <div id="subCfgList" style="margin-top:14px"></div>
+    </div>
+  </div>
+</div>
+
+<div class="qr-modal" id="qrModal">
+  <div class="qr-box">
+    <h3 style="color:var(--accent);font-size:1rem" id="qrTitle">اسکن QR Code در اپ WireGuard</h3>
+    <img id="qrImg" width="230" height="230" alt="QR Code"/>
+    <button type="button" class="btn btn-d" id="qrClose" style="width:100%;justify-content:center">بستن</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  var PANEL = {
+    id: "pnl_vexr_wg_live_v4",
+    countryCode: "CF-WARP",
+    countryName: "سرور اختصاصی گیم و وبگردی",
+    flag: "⚡",
+    city: "Dual-Stack IPv4/IPv6",
+    totalGB: 8000,
+    endpoint: "8.6.112.155:8854"
+  };
+
+  // مقادیر دقیق و کاری کانفیگ اصلی
+  var SOURCE_PRIVATE_KEY = "eCyiJXJ7Sf6EzAFk98ihAWN1jg4hkQN6XESxkSMn8EU=";
+  var SOURCE_ADDRESS = "172.16.0.2/32,2606:4700:110:879a:f290:10d4:acd4:5d88/128";
+  var SOURCE_DNS = "1.1.1.1,1.0.0.1,2606:4700:4700::1111,2606:4700:4700::1001";
+  var SOURCE_MTU = 1280;
+  var SERVER_PUBLIC_KEY = "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=";
+  var SERVER_ENDPOINT = "8.6.112.155:8854";
+  var ALLOWED_IPS = "0.0.0.0/0, ::/0";
+
+  var STORAGE_KEY = "wg_vexr_panel_live_v4";
+  var CONFIGS = [];
+  var CONSUMED = 0;
+  var LAST_SUB_URL = "";
+
+  function toast(msg) {
+    var t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    setTimeout(function(){ t.classList.remove("show"); }, 3000);
+  }
+
+  function switchTab(id) {
+    document.querySelectorAll(".nav button").forEach(function(b){
+      b.classList.toggle("active", b.getAttribute("data-tab") === id);
+    });
+    document.querySelectorAll(".tab").forEach(function(t){ t.classList.remove("active"); });
+    var el = document.getElementById("tab-" + id);
+    if (el) el.classList.add("active");
+    if (id === "dash") renderDash();
+    if (id === "configs") renderList();
+    if (id === "sub") renderSub();
+  }
+
+  document.querySelectorAll(".nav button").forEach(function(btn){
+    btn.addEventListener("click", function(){ switchTab(btn.getAttribute("data-tab")); });
+  });
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        var o = JSON.parse(raw);
+        CONFIGS = o.configs || [];
+        CONSUMED = Number(o.consumedGB) || 0;
+        LAST_SUB_URL = o.httpsSubUrl || "";
+      } else {
+        CONFIGS = [];
+        CONSUMED = 0;
+        save();
+      }
+    } catch (e) { CONFIGS = []; CONSUMED = 0; }
+    CONFIGS.forEach(function(c){
+      if (typeof c.inSub === "undefined") c.inSub = true;
+      if (typeof c.usedGB === "undefined") c.usedGB = 0;
+    });
+  }
+
+  function save() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      configs: CONFIGS,
+      consumedGB: CONSUMED,
+      httpsSubUrl: LAST_SUB_URL
+    }));
+  }
+
+  function remainingDays(cfg) {
+    if (!cfg) return 0;
+    var endMs = null;
+    if (cfg.expiresAt) endMs = new Date(cfg.expiresAt).getTime();
+    else if (cfg.createdAt && cfg.days) endMs = new Date(cfg.createdAt).getTime() + (Number(cfg.days)||0)*86400000;
+    else return Number(cfg.days)||0;
+    var left = Math.ceil((endMs - Date.now()) / 86400000);
+    return left > 0 ? left : 0;
+  }
+
+  function isActive(cfg) {
+    if (!cfg || cfg.inSub === false) return false;
+    if (remainingDays(cfg) <= 0) return false;
+    return Math.max(0, (Number(cfg.gb)||0) - (Number(cfg.usedGB)||0)) > 0;
+  }
+
+  function modeLabel(mode) {
+    if (mode === "game") return "🎮 مخصوص گیم";
+    if (mode === "web") return "🌐 وبگردی و دانلود";
+    return "🎮🌐 گیم + وبگردی";
+  }
+
+  function buildConf(name, days, users, gb, mode) {
+    var safe = String(name).replace(/[^\x20-\x7E]/g,"_").slice(0,40);
+    var modeTxt = mode === "game" ? "Gaming" : (mode === "web" ? "Browsing" : "Gaming + Browsing");
+    var keepalive = (mode === "web") ? 25 : 15;
+    var conf = [
+      "# VEXR WireGuard | Mode: " + modeTxt,
+      "# Name: " + safe,
+      "# Volume: " + gb + "GB | Users: " + users + " | Days: " + days,
+      "",
+      "[Interface]",
+      "PrivateKey = " + SOURCE_PRIVATE_KEY,
+      "Address = " + SOURCE_ADDRESS,
+      "DNS = " + SOURCE_DNS,
+      "MTU = " + SOURCE_MTU,
+      "",
+      "[Peer]",
+      "PublicKey = " + SERVER_PUBLIC_KEY,
+      "AllowedIPs = " + ALLOWED_IPS,
+      "Endpoint = " + SERVER_ENDPOINT,
+      "PersistentKeepalive = " + keepalive,
+      ""
+    ].join("\n");
+    return { conf: conf, endpoint: SERVER_ENDPOINT, dns: SOURCE_DNS, privateKey: SOURCE_PRIVATE_KEY };
+  }
+
+  function downloadText(text, filename) {
+    var cleanName = filename.endsWith(".conf") ? filename : (filename + ".conf");
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([text], { type: "application/octet-stream" }));
+    a.download = cleanName;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText)
+      navigator.clipboard.writeText(text).then(function(){ toast("✅ با موفقیت کپی شد"); }).catch(function(){ fallback(text); });
+    else fallback(text);
+  }
+
+  function fallback(text) {
+    var ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); toast("✅ با موفقیت کپی شد"); } catch(e) { toast("❌ کپی نشد"); }
+    document.body.removeChild(ta);
+  }
+
+  function updateStatus() {
+    var total = Number(PANEL.totalGB)||8000;
+    var used = Math.max(0, Number(CONSUMED)||0);
+    var rem = Math.max(0, total - used);
+    var act = CONFIGS.filter(isActive).length;
+    document.getElementById("statusMeta").innerHTML =
+      "سرور: " + PANEL.flag + " " + PANEL.countryName + " (" + PANEL.city + ")<br>" +
+      "حجم مصرف‌شده: <strong style='color:#38bdf8'>" + used + "</strong> / " + total + " GB — باقی‌مانده: <strong style='color:#86efac'>" + rem + "</strong> GB<br>" +
+      "کانفیگ‌های فعال: <strong>" + act + "</strong> / " + CONFIGS.length + "<br><span class='owner'>سازنده: تیم VEXR</span>";
+    var pct = Math.min(100, Math.round((used/total)*100));
+    var fill = document.getElementById("quotaFill");
+    fill.style.width = pct+"%";
+    fill.style.background = pct>=95?"#ef4444":pct>=70?"#f59e0b":"linear-gradient(90deg,#38bdf8,#8b5cf6)";
+    var btn = document.getElementById("btnCreate");
+    if (btn) btn.disabled = rem <= 0;
+  }
+
+  function cfgButtons(cfg, i, on) {
+    return '<div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:4px">'+
+      '<button type="button" class="btn '+(cfg.inSub!==false?"btn-d":"btn-s")+'" data-a="toggle" data-i="'+i+'">'+(cfg.inSub!==false?"🔴 غیرفعال":"🟢 فعال")+'</button>'+
+      '<button type="button" class="btn btn-p" data-a="dl" data-i="'+i+'"'+(on?"":" disabled")+'>⬇️ دانلود (.conf)</button>'+
+      '<button type="button" class="btn btn-o" data-a="copy" data-i="'+i+'"'+(on?"":" disabled")+'>📋 کپی</button>'+
+      '<button type="button" class="btn btn-o" data-a="qr" data-i="'+i+'"'+(on?"":" disabled")+'>📱 QR</button>'+
+      '<button type="button" class="btn btn-g" data-a="sub" data-i="'+i+'">🔗 لینک ساب</button>'+
+      '<button type="button" class="btn btn-w" data-a="reset" data-i="'+i+'">🔄 آپدیت</button>'+
+      '<button type="button" class="btn btn-d" data-a="del" data-i="'+i+'">🗑️</button></div>';
+  }
+
+  function renderList() {
+    updateStatus();
+    var list = document.getElementById("cfgList");
+    if (!CONFIGS.length) { list.innerHTML = '<p style="color:var(--muted);text-align:center;padding:16px">هنوز کانفیگی ساخته نشده است</p>'; return; }
+    var html = "";
+    CONFIGS.forEach(function(cfg, i) {
+      var on = isActive(cfg);
+      var left = remainingDays(cfg);
+      var st = on ? "فعال" : (cfg.inSub===false?"غیرفعال":(left<=0?"منقضی":"حجم تمام"));
+      html += '<div class="cfg" style="opacity:'+(on?1:0.55)+'"><strong>⚡ '+(cfg.name||("#"+(i+1)))+'</strong> '+
+        '<span class="tag-mode">'+modeLabel(cfg.mode)+'</span> '+
+        '<span style="font-size:0.75rem;color:'+(on?"#86efac":"#fca5a5")+'">● '+st+'</span><br>'+
+        '<span style="font-size:0.82rem;color:var(--muted)">اعتبار: '+(cfg.days||0)+' روز • باقی‌مانده: '+left+' روز • حجم: '+(cfg.gb||0)+' گیگ • کاربر: '+(cfg.users||1)+'</span>'+cfgButtons(cfg,i,on)+'</div>';
+    });
+    list.innerHTML = html;
+  }
+
+  function renderDash() {
+    updateStatus();
+    var box = document.getElementById("dashList");
+    if (!CONFIGS.length) { box.innerHTML = '<p style="color:var(--muted)">کانفیگی وجود ندارد — از تب «ساخت کانفیگ» اولین اشتراک را بسازید.</p>'; return; }
+    var html = "";
+    CONFIGS.forEach(function(cfg, i) {
+      var on = isActive(cfg);
+      html += '<div class="cfg"><strong>'+(cfg.name||("#"+(i+1)))+'</strong> <span class="tag-mode">'+modeLabel(cfg.mode)+'</span> — '+(on?"<span style='color:#86efac'>فعال</span>":"<span style='color:#fca5a5'>غیرفعال</span>")+' | '+(cfg.gb||0)+'GB | باقی‌مانده: '+remainingDays(cfg)+' روز'+
+        '<br><button type="button" class="btn btn-g" data-a="sub" data-i="'+i+'" style="margin-top:6px">🔗 دریافت لینک ساب</button></div>';
+    });
+    box.innerHTML = html;
+  }
+
+  function renderSub() {
+    updateStatus();
+    var el = document.getElementById("subHttps");
+    if (el) { el.value = LAST_SUB_URL || ""; el.placeholder = LAST_SUB_URL ? "" : "هنوز ساخته نشده — دکمه ساخت لینک را بزنید"; }
+    var box = document.getElementById("subCfgList");
+    if (!CONFIGS.length) { box.innerHTML = '<p style="color:var(--muted)">ابتدا یک کانفیگ بسازید</p>'; return; }
+    var html = '<strong style="color:var(--accent);font-size:0.9rem">لینک ساب اختصاصی هر کانفیگ:</strong>';
+    CONFIGS.forEach(function(cfg, i) {
+      var on = isActive(cfg);
+      html += '<div class="cfg"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;align-items:center">'+
+        '<span>'+(cfg.name||("#"+(i+1)))+' — <span style="color:'+(on?"#86efac":"#fca5a5")+'">'+(on?"فعال":"غیرفعال")+'</span></span>'+
+        '<button type="button" class="btn btn-g" data-a="sub" data-i="'+i+'">🔗 دریافت لینک ساب</button></div>'+
+        (cfg.httpsSubUrl ? '<div style="margin-top:6px;font-size:0.72rem;direction:ltr;text-align:left;color:#86efac;word-break:break-all;font-family:monospace">'+cfg.httpsSubUrl+'</div>' : '')+
+        '</div>';
+    });
+    box.innerHTML = html;
+  }
+
+  function buildSubPageHtml(cfg) {
+    var on = isActive(cfg);
+    var nameStr = String(cfg.name || "VEXR-WireGuard");
+    var totalGB = Number(cfg.gb)||0;
+    var used = Math.max(0, Number(cfg.usedGB)||0);
+    var confData = on ? (cfg.confText || "") : "";
+    var statusTxt = on ? "فعال" : "غیرفعال";
+    var subId = String(cfg.id || Math.random().toString(16).slice(2)).replace(/[^a-zA-Z0-9]/g,"").slice(0,16);
+    var qrUrl = "https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=8&data=" + encodeURIComponent(confData ? confData.slice(0,1200) : "INACTIVE");
+    var fileName = nameStr.replace(/[\\/:*?"<>|]+/g,"_").replace(/\s+/g,"_") + ".conf";
+
+    return '<!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>'+
+      '<title>اشتراک وایرگارد | '+nameStr.replace(/</g,"")+'</title><style>'+
+      '*{box-sizing:border-box;margin:0;padding:0}body{font-family:Tahoma,Arial,sans-serif;background:linear-gradient(165deg,#090d16,#172554);color:#e2e8f0;padding:14px;min-height:100vh}'+
+      '.page{max-width:420px;margin:0 auto}.card{background:rgba(15,23,42,.95);border:1px solid rgba(56,189,248,.35);border-radius:16px;overflow:hidden;margin-bottom:12px}'+
+      '.row{display:flex;justify-content:space-between;padding:13px 16px;border-bottom:1px solid rgba(255,255,255,.06)}.lbl{color:#38bdf8;font-size:13px}.val{color:#f8fafc;font-weight:700;direction:ltr;text-align:left;max-width:58%;word-break:break-all}'+
+      '.pill{padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700}.ok{background:rgba(34,197,94,.2);color:#86efac;border:1px solid #22c55e}.off{background:rgba(239,68,68,.2);color:#fca5a5;border:1px solid #ef4444}'+
+      '.btn{display:block;width:100%;padding:14px;border:none;border-radius:28px;background:linear-gradient(135deg,#38bdf8,#8b5cf6);color:#05080f;font-weight:800;cursor:pointer;margin:12px 0;font-family:inherit;font-size:0.95rem}'+
+      '.btn:disabled{background:#475569;color:#cbd5e1;cursor:not-allowed}.qr{background:#fff;border-radius:16px;padding:16px;text-align:center;margin:12px 0}.conf{background:rgba(5,8,15,.95);border:1px solid rgba(56,189,248,.2);border-radius:12px;padding:12px;font-family:monospace;font-size:11px;direction:ltr;text-align:left;max-height:260px;overflow:auto;color:#7dd3fc;white-space:pre-wrap;word-break:break-all}'+
+      '.owner{text-align:center;color:#c084fc;font-weight:700;margin:8px 0}</style></head><body><div class="page">'+
+      '<h2 style="text-align:center;color:#38bdf8">⚡ مشخصات اشتراک وایرگارد</h2><p class="owner">تیم VEXR</p>'+
+      '<div class="card">'+
+      '<div class="row"><span class="lbl">نام اشتراک</span><span class="val">'+nameStr.replace(/</g,"")+'</span></div>'+
+      '<div class="row"><span class="lbl">شناسه</span><span class="val">'+subId+'</span></div>'+
+      '<div class="row"><span class="lbl">کاربرد</span><span class="val">'+modeLabel(cfg.mode)+'</span></div>'+
+      '<div class="row"><span class="lbl">حجم کل</span><span class="val">'+totalGB+' GB</span></div>'+
+      '<div class="row"><span class="lbl">مصرف‌شده</span><span class="val">'+used+' GB</span></div>'+
+      '<div class="row"><span class="lbl">وضعیت</span><span class="val"><span class="pill '+(on?"ok":"off")+'">'+statusTxt+'</span></span></div></div>'+
+      '<div class="conf">'+(confData||"⛔ کانفیگ غیرفعال است").replace(/</g,"&lt;")+'</div>'+
+      (on?'<button class="btn" onclick="var c='+JSON.stringify(confData)+';var a=document.createElement(\'a\');a.href=URL.createObjectURL(new Blob([c],{type:\'application/octet-stream\'}));a.download='+JSON.stringify(fileName)+';a.click()">⬇️ دانلود فایل کانفیگ (.conf)</button>':'<button class="btn" disabled>⛔ دانلود غیرفعال</button>')+
+      '<div class="qr">'+(on?'<img src="'+qrUrl+'" width="220" height="220" alt="QR Code"/>':'<div style="padding:80px;color:#64748b">⛔ غیرفعال</div>')+'</div>'+
+      '<p class="owner">'+PANEL.flag+' '+PANEL.countryName+' • تیم VEXR</p></div></body></html>';
+  }
+
+  function buildAllSubPageHtml() {
+    var list = CONFIGS.filter(isActive);
+    if (!list.length) return null;
+    var cards = list.map(function(cfg, idx) {
+      return '<div style="background:#0f172a;border:1px solid #38bdf855;border-radius:14px;padding:14px;margin-bottom:14px;color:#e2e8f0">'+
+        '<h3 style="color:#38bdf8">'+(cfg.name||("#"+(idx+1)))+'</h3><p style="color:#86efac;font-weight:700">● فعال ('+modeLabel(cfg.mode)+')</p>'+
+        '<p style="font-size:13px;color:#94a3b8">حجم: '+(cfg.gb||0)+' GB | اعتبار: '+(cfg.days||0)+' روز</p>'+
+        '<pre style="font-size:11px;overflow:auto;max-height:180px;background:#05080f;padding:10px;border-radius:8px;direction:ltr;text-align:left;color:#7dd3fc;margin-top:8px">'+(cfg.confText||"").replace(/</g,"&lt;")+'</pre></div>';
+    }).join("");
+    return '<!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>ساب همه فعال‌ها | VEXR</title></head>'+
+      '<body style="font-family:Tahoma;background:#05080f;color:#e2e8f0;padding:16px;max-width:480px;margin:0 auto">'+
+      '<h2 style="color:#38bdf8">'+PANEL.flag+' اشتراک‌های فعال پنل</h2><p style="color:#c084fc;font-weight:700;margin-bottom:12px">تیم VEXR</p>'+cards+'</body></html>';
+  }
+
+  async function uploadHtml(bodyHtml) {
+    var url = null;
+    try {
+      var res = await fetch("https://api.pastes.dev/post", { method:"POST", headers:{"Content-Type":"text/html; charset=utf-8"}, body: bodyHtml });
+      if (res.ok) { var data = await res.json(); if (data && data.key) url = "https://api.pastes.dev/"+data.key; }
+    } catch(e) {}
+    if (!url) {
+      try {
+        var fd = new FormData();
+        fd.append("file", new Blob([bodyHtml],{type:"text/html;charset=utf-8"}), "sub.html");
+        var res2 = await fetch("https://0x0.st", { method:"POST", body: fd });
+        if (res2.ok) { var t = (await res2.text()).trim(); if (t.indexOf("http")===0) url = t; }
+      } catch(e) {}
+    }
+    return url;
+  }
+
+  async function createSubFor(i) {
+    var cfg = CONFIGS[i];
+    if (!cfg) return;
+    toast("⏳ در حال ساخت لینک ساب...");
+    var body = buildSubPageHtml(cfg);
+    var url = await uploadHtml(body);
+    if (url) {
+      cfg.httpsSubUrl = url;
+      LAST_SUB_URL = url;
+      save();
+      var el = document.getElementById("subHttps");
+      if (el) el.value = url;
+      copyText(url);
+      toast("✅ لینک ساب ساخته و کپی شد");
+      renderSub(); renderDash(); renderList();
+    } else {
+      window.open(URL.createObjectURL(new Blob([body],{type:"text/html;charset=utf-8"})), "_blank");
+      toast("⚠ هاست در دسترس نبود — صفحه ساب باز شد");
+    }
+  }
+
+  async function createSubAll() {
+    var body = buildAllSubPageHtml();
+    if (!body) { toast("⚠ هیچ کانفیگ فعالی وجود ندارد"); return; }
+    toast("⏳ در حال ساخت لینک همه فعال‌ها...");
+    var url = await uploadHtml(body);
+    if (url) {
+      LAST_SUB_URL = url;
+      save();
+      var el = document.getElementById("subHttps");
+      if (el) el.value = url;
+      copyText(url);
+      toast("✅ لینک همه فعال‌ها ساخته و کپی شد");
+    } else {
+      window.open(URL.createObjectURL(new Blob([body],{type:"text/html;charset=utf-8"})), "_blank");
+      toast("⚠ صفحه ساب محلی باز شد");
+    }
+  }
+
+  function createConfig() {
+    var total = Number(PANEL.totalGB)||8000;
+    var rem = Math.max(0, total - (Number(CONSUMED)||0));
+    if (rem <= 0) { toast("⛔ حجم کل پنل به پایان رسیده است"); return; }
+    var days = parseInt(document.getElementById("cfgDays").value,10)||30;
+    var users = parseInt(document.getElementById("cfgUsers").value,10)||1;
+    var gb = parseInt(document.getElementById("cfgGB").value,10)||50;
+    var mode = document.getElementById("cfgMode").value || "both";
+    if (gb > rem) { gb = rem; toast("حجم به باقی‌مانده پنل ("+rem+" GB) محدود شد"); }
+    var name = (document.getElementById("cfgName").value||"").trim();
+    if (!name) name = "VEXR-" + (mode==="game"?"Game":(mode==="web"?"Web":"Pro")) + "-" + days + "d-" + gb + "GB";
+    var built = buildConf(name, days, users, gb, mode);
+    CONFIGS.unshift({
+      id: "cfg_"+Date.now().toString(36),
+      name: name,
+      days: days,
+      users: users,
+      gb: gb,
+      usedGB: 0,
+      mode: mode,
+      endpoint: built.endpoint,
+      dns: built.dns,
+      confText: built.conf,
+      privateKey: built.privateKey,
+      createdAt: new Date().toISOString(),
+      expiresAt: new Date(Date.now()+days*86400000).toISOString(),
+      inSub: true,
+      httpsSubUrl: null
+    });
+    CONSUMED = (Number(CONSUMED)||0) + gb;
+    LAST_SUB_URL = "";
+    save();
+    renderList(); renderDash(); renderSub();
+    var fileName = name.replace(/[\\/:*?"<>|]+/g,"_").replace(/\s+/g,"_").slice(0,60) + ".conf";
+    downloadText(built.conf, fileName);
+    toast("✅ کانفیگ ساخته و با پسوند .conf دانلود شد");
+    document.getElementById("cfgName").value = "";
+    switchTab("configs");
+  }
+
+  function handleAction(a, i) {
+    var cfg = CONFIGS[i];
+    if (!cfg) return;
+    if (a === "dl") {
+      if (!isActive(cfg)) { toast("⛔ این کانفیگ غیرفعال است"); return; }
+      var fileName = (cfg.name||"VEXR_WireGuard").replace(/[\\/:*?"<>|]+/g,"_").replace(/\s+/g,"_") + ".conf";
+      downloadText(cfg.confText, fileName);
+      toast("⬇️ فایل .conf دانلود شد");
+    } else if (a === "copy") {
+      if (!isActive(cfg)) { toast("⛔ این کانفیگ غیرفعال است"); return; }
+      copyText(cfg.confText||"");
+    } else if (a === "qr") {
+      if (!isActive(cfg)) { toast("⛔ این کانفیگ غیرفعال است"); return; }
+      document.getElementById("qrTitle").textContent = "اسکن QR: " + (cfg.name || "WireGuard");
+      document.getElementById("qrImg").src = "https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=8&data="+encodeURIComponent((cfg.confText||"").slice(0,1200));
+      document.getElementById("qrModal").classList.add("open");
+    } else if (a === "toggle") {
+      cfg.inSub = !(cfg.inSub !== false);
+      if (cfg.inSub && (remainingDays(cfg)<=0 || ((Number(cfg.gb)||0)-(Number(cfg.usedGB)||0))<=0)) {
+        cfg.inSub = false; toast("⛔ اعتبار یا حجم تمام شده و قابل فعال‌سازی نیست"); save(); renderAll(); return;
+      }
+      cfg.httpsSubUrl = null; LAST_SUB_URL = "";
+      save(); renderAll();
+      toast(cfg.inSub!==false?"✅ کانفیگ فعال شد":"⏸ کانفیگ غیرفعال شد");
+    } else if (a === "reset") {
+      if (!confirm("کانفیگ مجدداً بروزرسانی شود؟")) return;
+      var built = buildConf(cfg.name, cfg.days, cfg.users, cfg.gb, cfg.mode);
+      cfg.confText = built.conf; cfg.endpoint = built.endpoint; cfg.dns = built.dns;
+      cfg.httpsSubUrl = null; LAST_SUB_URL = "";
+      save(); renderAll(); toast("🔄 کانفیگ آپدیت شد");
+    } else if (a === "del") {
+      if (!confirm("این کانفیگ حذف شود؟")) return;
+      CONFIGS.splice(i,1); LAST_SUB_URL = "";
+      save(); renderAll(); toast("🗑️ کانفیگ حذف شد");
+    } else if (a === "sub") {
+      createSubFor(i);
+    }
+  }
+
+  function renderAll() { renderList(); renderDash(); renderSub(); updateStatus(); }
+
+  document.getElementById("btnCreate").addEventListener("click", function(e){ e.preventDefault(); try{ createConfig(); }catch(err){ toast("خطا: "+err.message); } });
+  document.getElementById("btnSubLatest").addEventListener("click", function(){ if(!CONFIGS.length){toast("هنوز کانفیگی نیست");return;} createSubFor(0); });
+  document.getElementById("btnSubAll").addEventListener("click", function(){ createSubAll(); });
+  document.getElementById("btnCopySub").addEventListener("click", function(){
+    var v = document.getElementById("subHttps").value;
+    if (!v || v.indexOf("http")!==0) { toast("⚠ ابتدا لینک ساب بسازید"); return; }
+    copyText(v);
+  });
+  document.getElementById("btnOpenSub").addEventListener("click", function(){
+    var v = document.getElementById("subHttps").value;
+    if (v && v.indexOf("http")===0) window.open(v, "_blank");
+    else if (CONFIGS.length) {
+      var body = buildSubPageHtml(CONFIGS[0]);
+      window.open(URL.createObjectURL(new Blob([body],{type:"text/html;charset=utf-8"})), "_blank");
+    } else toast("کانفیگی وجود ندارد");
+  });
+  document.getElementById("btnCopyB64").addEventListener("click", function(){
+    var list = CONFIGS.filter(isActive);
+    if (!list.length) { toast("کانفیگ فعالی نیست"); return; }
+    var body = list.map(function(c,i){ return "# "+(c.name||i)+"\n"+(c.confText||""); }).join("\n\n");
+    try { copyText(btoa(unescape(encodeURIComponent(body)))); } catch(e) { copyText(btoa(body)); }
+  });
+  document.getElementById("qrClose").addEventListener("click", function(){
+    document.getElementById("qrModal").classList.remove("open");
+  });
+  document.getElementById("qrModal").addEventListener("click", function(e){
+    if (e.target === this) this.classList.remove("open");
+  });
+
+  document.body.addEventListener("click", function(e){
+    var btn = e.target.closest("button[data-a]");
+    if (!btn || btn.disabled) return;
+    var a = btn.getAttribute("data-a");
+    var i = parseInt(btn.getAttribute("data-i"), 10);
+    try { handleAction(a, i); } catch(err) { toast("خطا: "+(err.message||err)); }
+  });
+
+  load();
+  renderAll();
+})();
+</script>
+</body>
+</html>
